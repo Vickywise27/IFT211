@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IFT 211 – Complete Exam Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0a0a1f; min-height: 100vh; color: #eee; }
+
+  .hero { background: linear-gradient(135deg, #0d0d2b 0%, #1a1060 50%, #0d1a40 100%);
+          padding: 2rem 1.5rem 1.5rem; text-align: center; border-bottom: 2px solid #7c4dff; }
+  .hero h1 { font-size: 1.9rem; font-weight: 800; color: #fff; letter-spacing: 1px; }
+  .hero p  { color: #9090c8; margin-top: 0.4rem; font-size: 0.9rem; }
+  .stats   { display: flex; justify-content: center; gap: 1.5rem; margin-top: 1rem; flex-wrap: wrap; }
+  .stat    { background: rgba(124,77,255,0.15); border: 1px solid rgba(124,77,255,0.3);
+             border-radius: 20px; padding: 4px 16px; font-size: 0.8rem; color: #b0b0e0; }
+
+  .top-bar { max-width: 760px; margin: 1rem auto; padding: 0 1.2rem; }
+  .progress-bar { height: 6px; background: #1a1a40; border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg,#7c4dff,#00e5ff); border-radius:3px; transition: width 0.4s; }
+  .prog-row { display: flex; justify-content: space-between; margin-top: 5px; font-size: 11px; color: #666; }
+
+  /* topic filter */
+  .filter-wrap { max-width: 760px; margin: 0.8rem auto 0; padding: 0 1.2rem; }
+  .filter-label { font-size: 11px; color: #666; margin-bottom: 6px; }
+  .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: #12123a; border: 1px solid #2d2d6b; border-radius: 16px;
+          padding: 4px 12px; font-size: 11px; color: #9090c0; cursor: pointer; transition: all 0.2s; }
+  .chip.active { background: #7c4dff; border-color: #7c4dff; color: #fff; }
+
+  .quiz-wrap { max-width: 760px; margin: 1rem auto 4rem; padding: 0 1.2rem; }
+
+  .question-card { background: #13133a; border: 1px solid #252560; border-radius: 14px;
+                   padding: 1.4rem; margin-bottom: 1rem; }
+  .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .topic-badge { display: inline-block; background: #1e1e55; color: #9090ff;
+                 border-radius: 6px; padding: 3px 10px; font-size: 10px; font-weight: 700;
+                 text-transform: uppercase; letter-spacing: 0.5px; }
+  .q-num { font-size: 11px; color: #555; }
+  .q-text { font-size: 0.96rem; line-height: 1.65; color: #dde; font-weight: 500; margin-bottom: 1rem; }
+
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt { background: #0e0e30; border: 1.5px solid #252560; border-radius: 9px;
+         padding: 11px 14px; font-size: 0.88rem; color: #bbb; cursor: pointer;
+         text-align: left; transition: all 0.18s; font-family: inherit; }
+  .opt:hover:not(:disabled) { border-color: #7c4dff; background: #1a1a4a; color: #fff; }
+  .opt.correct { background: #0d2d1a; border-color: #22c55e; color: #86efac; }
+  .opt.wrong   { background: #2d0d0d; border-color: #ef4444; color: #fca5a5; }
+
+  .explanation { background: #0e0e2a; border-left: 3px solid #7c4dff;
+                 border-radius: 0 8px 8px 0; padding: 10px 14px; font-size: 0.84rem;
+                 color: #9898c8; margin-top: 12px; line-height: 1.6; display: none; }
+  .explanation b { color: #c0c0ff; }
+
+  .btn-next { display: none; margin-top: 1rem; background: #7c4dff; color: #fff; border: none;
+              border-radius: 9px; padding: 10px 24px; font-size: 0.88rem; cursor: pointer;
+              font-family: inherit; font-weight: 700; }
+  .btn-next:hover { background: #6a3de8; }
+
+  /* score */
+  .score-card { background: #13133a; border: 1px solid #7c4dff; border-radius: 16px;
+                padding: 2.5rem 2rem; text-align: center; display: none; }
+  .sc-big { font-size: 4rem; font-weight: 800; color: #7c4dff; line-height:1; }
+  .sc-pct { font-size: 1.4rem; color: #9090cc; margin-top: 4px; }
+  .sc-grade { display: inline-block; padding: 5px 22px; border-radius: 18px; font-size: 1rem;
+              font-weight: 700; margin: 1rem 0; }
+  .grade-a { background: #0d2d1a; color: #22c55e; border:1px solid #22c55e; }
+  .grade-b { background: #1a2d0a; color: #84cc16; border:1px solid #84cc16; }
+  .grade-c { background: #2d1a0a; color: #f59e0b; border:1px solid #f59e0b; }
+  .grade-f { background: #2d0d0d; color: #ef4444; border:1px solid #ef4444; }
+  .topic-breakdown { margin-top: 1.5rem; text-align: left; }
+  .tb-row { display: flex; justify-content: space-between; align-items: center;
+            padding: 6px 0; border-bottom: 1px solid #1e1e50; font-size: 0.85rem; }
+  .tb-name { color: #9898c8; }
+  .tb-score { font-weight: 700; }
+  .tb-bar { flex: 1; margin: 0 12px; height: 4px; background: #1a1a40; border-radius: 2px; overflow: hidden; }
+  .tb-fill { height: 100%; border-radius: 2px; }
+  .btn-retry { margin-top: 1.5rem; background: #7c4dff; color: #fff; border: none;
+               border-radius: 9px; padding: 11px 30px; font-size: 0.95rem; cursor: pointer;
+               font-family: inherit; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>IFT 211 — Digital Logic Design</h1>
+  <p>Complete Exam Preparation Quiz — All Topics</p>
+  <div class="stats">
+    <span class="stat">📚 80 Questions</span>
+    <span class="stat">🎯 All Topics Covered</span>
+    <span class="stat">✅ Answers + Explanations</span>
+  </div>
+</div>
+
+<div class="top-bar">
+  <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+  <div class="prog-row"><span id="prog-label">0 / 80</span><span id="score-live">Score: 0</span></div>
+</div>
+
+<div class="filter-wrap">
+  <div class="filter-label">FILTER BY TOPIC:</div>
+  <div class="filter-chips" id="chips"></div>
+</div>
+
+<div class="quiz-wrap">
+  <div id="quiz-area"></div>
+  <div class="score-card" id="score-card">
+    <div style="font-size:.9rem;color:#666">Final Score</div>
+    <div class="sc-big" id="sc-num"></div>
+    <div class="sc-pct" id="sc-pct"></div>
+    <div id="sc-grade-el"></div>
+    <div class="topic-breakdown" id="tb"></div>
+    <button class="btn-retry" onclick="restart()">🔁 Retry All Questions</button>
+  </div>
+</div>
+
+<script>
+const ALL = [
+// ══════════════════════════════════════════════
+// 1. DIGITAL SYSTEMS (7)
+// ══════════════════════════════════════════════
+{t:"Digital Systems", q:"A digital system processes information in the form of:",
+ o:["Continuous analog values","Discrete values (0s and 1s)","Sound waves only","Voltage levels above 5V"],
+ a:1, e:"Digital systems use <b>discrete binary values (bits: 0 and 1)</b>. Analog systems use continuous values. Digital systems are found in computers, smartphones, calculators, etc."},
+
+{t:"Digital Systems", q:"What waveform shape represents digital signals?",
+ o:["Sine wave","Triangle wave","Square/rectangular wave","Sawtooth wave"],
+ a:2, e:"Digital signals are <b>square waves</b> — they switch abruptly between HIGH (1) and LOW (0). Analog signals are smooth continuous waves like sine waves."},
+
+{t:"Digital Systems", q:"Which of the following is an example of a digital system?",
+ o:["Thermometer","Speedometer","Personal computer","Slide ruler"],
+ a:2, e:"A personal computer is a digital system. Thermometers and speedometers can be analog. Examples of digital systems include computers, laptops, smartphones, calculators, digital cameras."},
+
+{t:"Digital Systems", q:"What is the key advantage of digital systems over analog systems for complex calculations?",
+ o:["Digital systems are cheaper","Digital systems handle complex calculations with high accuracy and can store data for long periods","Analog systems use more power","Digital signals travel faster"],
+ a:1, e:"Digital systems: high accuracy, can store data long-term (encoding function), handle complex computations. Analog systems are less accurate and harder to store."},
+
+{t:"Digital Systems", q:"The waveform for digital systems is — ⎍ ⎍ — while analog is:",
+ o:["Also square","A smooth continuous wave (sine-like)","A triangle wave","A vertical line"],
+ a:1, e:"Digital = square/pulse wave (discrete steps). Analog = smooth continuous wave. This is the fundamental visual difference between the two."},
+
+{t:"Digital Systems", q:"Encoding function in digital systems refers to:",
+ o:["Encrypting data for security","The ability to accurately store information for long periods of time","Converting decimal to binary","Using logic gates"],
+ a:1, e:"Encoding function = digital systems accurately <b>store information for long periods</b>. This is one key advantage — data stored digitally doesn't degrade the way analog recordings do."},
+
+{t:"Digital Systems", q:"Which of the following is NOT a characteristic of digital systems?",
+ o:["Operates with discrete values","Uses binary digits (0 and 1)","Represents data as continuous physical quantities","Can be programmed for many tasks"],
+ a:2, e:"Representing data as continuous physical quantities is an <b>analog</b> characteristic. Digital systems use discrete values (0/1). Analog systems use voltage, current, rotation, etc. as continuous quantities."},
+
+// ══════════════════════════════════════════════
+// 2. NUMBER SYSTEMS (12)
+// ══════════════════════════════════════════════
+{t:"Number Systems", q:"What is the base of the binary number system?",
+ o:["8","10","2","16"],
+ a:2, e:"Binary = base 2. Uses only two symbols: 0 and 1. Each position is a power of 2. Used in all digital/computer systems."},
+
+{t:"Number Systems", q:"Convert 59₁₀ to binary.",
+ o:["111011₂","110111₂","101110₂","111100₂"],
+ a:0, e:"59÷2=29r1, 29÷2=14r1, 14÷2=7r0, 7÷2=3r1, 3÷2=1r1, 1÷2=0r1. Read remainders bottom-up: <b>111011₂</b>"},
+
+{t:"Number Systems", q:"Convert binary 111011₂ to decimal.",
+ o:["57","59","61","55"],
+ a:1, e:"1×2⁵+1×2⁴+1×2³+0×2²+1×2¹+1×2⁰ = 32+16+8+0+2+1 = <b>59₁₀</b>"},
+
+{t:"Number Systems", q:"Convert 0.25₁₀ to binary.",
+ o:["0.10₂","0.01₂","0.11₂","0.001₂"],
+ a:1, e:"0.25×2=0.50 (carry 0); 0.50×2=1.00 (carry 1). Read top-down: <b>0.01₂</b>"},
+
+{t:"Number Systems", q:"Convert octal 357₈ to binary.",
+ o:["011 101 111","010 110 111","011 111 101","001 101 111"],
+ a:0, e:"Each octal digit → 3 binary bits: 3=011, 5=101, 7=111. Result: <b>011101111₂</b>"},
+
+{t:"Number Systems", q:"Convert binary 10101011001₂ to octal.",
+ o:["2531₈","2471₈","1253₈","5312₈"],
+ a:0, e:"Group from right in 3s: 010 101 011 001 → 2 5 3 1 → <b>2531₈</b>"},
+
+{t:"Number Systems", q:"The hexadecimal digit for decimal 12 is:",
+ o:["A","B","C","D"],
+ a:2, e:"Hex: A=10, B=11, <b>C=12</b>, D=13, E=14, F=15. Hex is base 16, uses 0–9 and A–F."},
+
+{t:"Number Systems", q:"Convert 640₁₀ to hexadecimal.",
+ o:["280₁₆","2A0₁₆","200₁₆","28F₁₆"],
+ a:0, e:"640÷16=40r0; 40÷16=2r8; 2÷16=0r2. Read remainders: <b>280₁₆</b>"},
+
+{t:"Number Systems", q:"Convert hex D4₁₆ to binary.",
+ o:["11010100","11001101","10110100","11100101"],
+ a:0, e:"D=1101, 4=0100. Concatenate: <b>11010100₂</b>. Each hex digit → 4 binary bits."},
+
+{t:"Number Systems", q:"Binary fraction 0.101₂ equals which decimal?",
+ o:["0.500","0.750","0.625","0.125"],
+ a:2, e:"1×2⁻¹ + 0×2⁻² + 1×2⁻³ = 0.5 + 0 + 0.125 = <b>0.625₁₀</b>"},
+
+{t:"Number Systems", q:"Convert octal 231₈ to decimal.",
+ o:["153","145","152","163"],
+ a:0, e:"2×8²+3×8¹+1×8⁰ = 128+24+1 = <b>153₁₀</b>"},
+
+{t:"Number Systems", q:"How many symbols does the hexadecimal system use?",
+ o:["8","10","12","16"],
+ a:3, e:"Hex = base 16, uses <b>16 symbols</b>: digits 0–9 and letters A–F (A=10 through F=15)."},
+
+// ══════════════════════════════════════════════
+// 3. BINARY ARITHMETIC (8)
+// ══════════════════════════════════════════════
+{t:"Binary Arithmetic", q:"What is 1 + 1 in binary?",
+ o:["11","10 (0, carry 1)","1","00"],
+ a:1, e:"1+1=2 in decimal = <b>10 in binary</b>: write 0, carry 1 to next position. This is the fundamental binary addition rule."},
+
+{t:"Binary Arithmetic", q:"Add binary: 1011 + 0110. What is the result?",
+ o:["10001","10010","10011","10100"],
+ a:0, e:"  1011\n+ 0110\n------\n 10001. Column by column from right: 1+0=1, 1+1=10 (0,carry1), 0+1+1=10(0,carry1), 1+0+1=10 → <b>10001</b>"},
+
+{t:"Binary Arithmetic", q:"The four basic rules of binary multiplication include: 0×0=0, 0×1=0, 1×0=0, and:",
+ o:["1×1=10","1×1=0","1×1=1","1×1=11"],
+ a:2, e:"Binary multiplication rules: 0×0=0, 0×1=0, 1×0=0, <b>1×1=1</b>. Same as decimal! Binary multiplication uses partial products + shifting + addition."},
+
+{t:"Binary Arithmetic", q:"Binary division follows the same procedure as:",
+ o:["Binary addition","Decimal long division","Octal subtraction","Hex conversion"],
+ a:1, e:"Binary division follows the <b>same procedure as decimal long division</b> — divide, multiply, subtract, bring down. Just simpler because divisor is only 0 or 1."},
+
+{t:"Binary Arithmetic", q:"In binary subtraction, borrowing from the next column means:",
+ o:["Adding 0 to current bit","Adding 2 to current bit (a borrowed 1 = 2 in binary)","Shifting right","Adding carry"],
+ a:1, e:"When borrowing in binary, a borrowed 1 from the next column = <b>2 in the current column</b> (just like borrowing in decimal where 1 borrowed = 10 in current column)."},
+
+{t:"Binary Arithmetic", q:"Multiply 11₂ × 10₂. What is the result?",
+ o:["101₂","110₂","100₂","111₂"],
+ a:1, e:"11×10: partial product of 11×0=000, 11×1=110 (shifted left 1). Sum: 000+110=<b>110₂</b> = 6₁₀. (3×2=6 ✓)"},
+
+{t:"Binary Arithmetic", q:"What is 1111₂ + 0001₂?",
+ o:["10000₂","1111₂","10001₂","11110₂"],
+ a:0, e:"1111 + 0001: 1+1=0c1, 1+0+1=0c1, 1+0+1=0c1, 1+0+1=0c1, carry=1. Result: <b>10000₂</b> = 16₁₀ ✓"},
+
+{t:"Binary Arithmetic", q:"In binary addition, any carry obtained at a position is used by the pair of digits __ position higher.",
+ o:["Same","One","Two","Three"],
+ a:1, e:"A carry propagates <b>one position to the left</b>. Just like decimal addition where a carry from ones column goes to tens column."},
+
+// ══════════════════════════════════════════════
+// 4. NEGATIVE NUMBERS & COMPLEMENTS (9)
+// ══════════════════════════════════════════════
+{t:"Complements", q:"There are 3 ways to represent negative binary numbers. Which is NOT one?",
+ o:["Sign and Magnitude","One's Complement","Two's Complement","Floating Point Sign"],
+ a:3, e:"The 3 methods: <b>Sign & Magnitude</b>, <b>One's Complement</b>, <b>Two's Complement</b>. Floating point is a different representation format, not a negative number method."},
+
+{t:"Complements", q:"In sign and magnitude, MSB=1 means:",
+ o:["Positive","Negative","Zero","Overflow"],
+ a:1, e:"In sign & magnitude: <b>MSB=0 → positive, MSB=1 → negative</b>. The remaining bits represent the magnitude. eg: 00101=+5, 10101=−5."},
+
+{t:"Complements", q:"One's complement is formed by:",
+ o:["Adding 1 to the number","Inverting all bits (0→1, 1→0)","Subtracting from 2ⁿ","Shifting bits left"],
+ a:1, e:"One's complement = <b>invert every bit</b>. eg: 00101(+5) → 11010(−5 in 1's complement). Simple to compute — just flip all bits."},
+
+{t:"Complements", q:"Two's complement is formed by:",
+ o:["Inverting all bits only","Inverting all bits THEN adding 1","Adding 1 then inverting","Subtracting from 2ⁿ⁻¹"],
+ a:1, e:"Two's complement = <b>one's complement + 1</b>. eg: +3=00011, 1's comp=11100, 2's comp=11101=−3. Most widely used method in computers."},
+
+{t:"Complements", q:"For a 5-bit two's complement system, what is the range of representable numbers?",
+ o:["0 to 31","−15 to +15","−16 to +15","−31 to +31"],
+ a:2, e:"For n=5 bits: range is <b>−2ⁿ⁻¹ to +(2ⁿ⁻¹−1)</b> = −16 to +15. Total 32 values (16 negative, 1 zero, 15 positive)."},
+
+{t:"Complements", q:"Adding a number and its two's complement always gives:",
+ o:["The original number","All ones","Zero (overflow carry discarded)","A random result"],
+ a:2, e:"<b>X + (−X) = 0</b> in two's complement. Any overflow carry from the MSB is discarded. This property confirms the two's complement concept."},
+
+{t:"Complements", q:"Perform 24₁₀ − 15₁₀ using two's complement (6-bit).",
+ o:["+9","+15","−9","+24"],
+ a:0, e:"24=011000, 15=001111→2's comp=110001. Add: 011000+110001=1001001. Discard overflow carry. Result=001001=<b>+9</b> ✓"},
+
+{t:"Complements", q:"In two's complement, a negative result is identified when the MSB is:",
+ o:["0","1","Undefined","Equal to carry"],
+ a:1, e:"<b>MSB=1 → negative</b> in two's complement. MSB=0 → positive. This is the sign bit. Always check MSB to determine the sign of a two's complement result."},
+
+{t:"Complements", q:"What is the two's complement representation of −5 in 4 bits?",
+ o:["0101","1010","1011","1101"],
+ a:2, e:"+5=0101. 1's complement=1010. 2's complement=1010+1=<b>1011</b>. Verify: 0101+1011=10000 → discard carry → 0000 = zero ✓"},
+
+// ══════════════════════════════════════════════
+// 5. CODES — BCD, ASCII, PARITY (7)
+// ══════════════════════════════════════════════
+{t:"Codes & Parity", q:"In 8421 BCD, how many bits represent each decimal digit?",
+ o:["2","3","4","8"],
+ a:2, e:"BCD uses <b>4 bits per decimal digit</b>, replacing digits 0–9 with their 4-bit binary equivalent. 8421 refers to the positional weights of the bits."},
+
+{t:"Codes & Parity", q:"Convert decimal 35 to 8421 BCD.",
+ o:["00110101","00100011","01000011","00110011"],
+ a:0, e:"3=0011, 5=0101 → BCD = <b>00110101</b>. Note this differs from pure binary 35=100011. BCD encodes each digit separately."},
+
+{t:"Codes & Parity", q:"A disadvantage of BCD compared to pure binary is:",
+ o:["BCD is harder to convert","BCD always requires more bits for the same number","BCD cannot represent fractions","BCD is slower to add"],
+ a:1, e:"BCD always requires more bits. eg: 99 in BCD = 10011001 (8 bits), but in pure binary 99=1100011 (7 bits). The 6 combinations 1010–1111 are unused."},
+
+{t:"Codes & Parity", q:"ASCII stands for:",
+ o:["Advanced Standard Code for Information Input","American Standard Code for Information Interchange","Automated System for Computing Information","Alphabetic Sequence for Character Identification"],
+ a:1, e:"<b>ASCII = American Standard Code for Information Interchange</b>. A 7-bit code with 128 possible combinations to represent numbers, letters, special characters, and control characters."},
+
+{t:"Codes & Parity", q:"In even parity, a parity bit is added to make the total number of 1s:",
+ o:["Odd","Even","Zero","Always 1"],
+ a:1, e:"<b>Even parity</b>: parity bit added to make total 1s count even. eg: 1000110 has three 1s → add parity bit 1 → 10001101 (four 1s = even). If already even, add 0."},
+
+{t:"Codes & Parity", q:"In odd parity with data word 1011100 (four 1s), what parity bit is added?",
+ o:["0","1","X (don't care)","No parity needed"],
+ a:1, e:"1011100 has four 1s (even). Odd parity needs ODD number of 1s. Add parity bit <b>1</b> → total five 1s (odd) ✓. The notes confirm: 1011100 has a 1 added."},
+
+{t:"Codes & Parity", q:"With even parity, if the receiver gets a word with an odd number of 1s, it means:",
+ o:["Data is correct","There is a transmission error — receiver requests resend","The word uses odd parity","The parity bit was removed"],
+ a:1, e:"With even parity: receiving odd number of 1s = <b>error detected</b>. Receiver knows something changed in transmission and requests a resend. Transmitter and receiver must use the same parity scheme."},
+
+// ══════════════════════════════════════════════
+// 6. LOGIC GATES (12)
+// ══════════════════════════════════════════════
+{t:"Logic Gates", q:"The NOT gate output is the __ of the input.",
+ o:["Same","Complement/inverse","Double","Square"],
+ a:1, e:"NOT gate = inverter. Output = <b>complement</b>. A=0→X=1, A=1→X=0. Boolean: X=Ā. Single-input, single-output. Also called a unary gate."},
+
+{t:"Logic Gates", q:"AND gate output is HIGH only when:",
+ o:["At least one input is HIGH","All inputs are LOW","All inputs are HIGH","Inputs are different"],
+ a:2, e:"AND gate: output=1 only when <b>ALL inputs are 1</b>. Even one LOW input makes output LOW. Boolean: X=A·B. Performs logical multiplication."},
+
+{t:"Logic Gates", q:"OR gate output is LOW only when:",
+ o:["All inputs are HIGH","At least one input is HIGH","All inputs are LOW","Inputs are equal"],
+ a:2, e:"OR gate: output=0 only when <b>ALL inputs are 0</b>. Output=1 if any input is 1. Boolean: X=A+B. Performs logical addition."},
+
+{t:"Logic Gates", q:"NAND gate characteristics: output is LOW only when:",
+ o:["All inputs are LOW","Any input is HIGH","All inputs are HIGH","Inputs are different"],
+ a:2, e:"NAND = NOT AND. Output=0 only when <b>ALL inputs are 1</b>. Output=1 if any input is 0. Boolean: X=(AB)̄. If either or both inputs are LOW, output is HIGH."},
+
+{t:"Logic Gates", q:"NOR gate output is HIGH only when:",
+ o:["All inputs are HIGH","At least one input is HIGH","All inputs are LOW","Inputs are different"],
+ a:2, e:"NOR = NOT OR. Output=1 only when <b>ALL inputs are 0</b>. If any input is 1, output is 0. Boolean: X=(A+B)̄ = Ā·B̄."},
+
+{t:"Logic Gates", q:"XOR (Exclusive-OR) gate outputs HIGH when:",
+ o:["Both inputs are the same","Both inputs are LOW","Both inputs are HIGH","Inputs are different (not equal)"],
+ a:3, e:"XOR = inequality gate. Output=1 when inputs <b>differ</b>. X=0⊕0=0, X=0⊕1=1, X=1⊕0=1, X=1⊕1=0. Boolean: X=A⊕B=AB̄+ĀB."},
+
+{t:"Logic Gates", q:"XNOR (Exclusive-NOR) gate outputs HIGH when:",
+ o:["Inputs are different","Any input is HIGH","Both inputs are the SAME (equality gate)","Both inputs are LOW only"],
+ a:2, e:"XNOR = equality gate. Output=1 when both inputs are <b>equal</b> (both 0 or both 1). Reverse of XOR. Used in comparators."},
+
+{t:"Logic Gates", q:"The Buffer gate's output is:",
+ o:["Inverted input","Complement of input","Same as the input","Always HIGH"],
+ a:2, e:"Buffer output = <b>same as input</b> (A=X). Used to isolate circuits or boost signal strength to drive heavier loads. Does not change logic level."},
+
+{t:"Logic Gates", q:"NAND and NOR are called universal gates because:",
+ o:["They use fewer transistors","Any other logic gate can be built using only NAND gates or only NOR gates","They are faster","They have more inputs"],
+ a:1, e:"NAND and NOR are <b>universal gates</b> — any boolean function can be implemented using only NANDs or only NORs. They can implement NOT, AND, OR, XOR, XNOR, Buffer."},
+
+{t:"Logic Gates", q:"To make a NOT gate from a NAND gate, you:",
+ o:["Use three NAND gates","Connect both inputs together (A NAND A = Ā)","Ground one input","Invert the output separately"],
+ a:1, e:"NAND with <b>both inputs tied together</b>: A·A=A, then NAND inverts → Ā. This is NOT. This shows NAND is universal — can implement NOT."},
+
+{t:"Logic Gates", q:"The tools for understanding digital circuits (as stated in notes) are:",
+ o:["Oscilloscopes, meters, probes","Symbols, truth tables, Boolean expressions","Wires, resistors, capacitors","Clocks, timers, counters"],
+ a:1, e:"The three tools: <b>Symbols</b> (describe gate graphically), <b>Truth tables</b> (show output for all input combinations), <b>Boolean expressions</b> (algebraic representation)."},
+
+{t:"Logic Gates", q:"XOR and XNOR gates are used in which practical circuits?",
+ o:["Power supplies","Memory chips only","Comparators, adders, and phase detectors","Clock generators"],
+ a:2, e:"Exclusive gates are used in <b>comparators</b> (XNOR checks equality), <b>adders</b> (XOR computes sum bit), and <b>phase detector circuits</b> in communications."},
+
+// ══════════════════════════════════════════════
+// 7. BOOLEAN ALGEBRA (10)
+// ══════════════════════════════════════════════
+{t:"Boolean Algebra", q:"Boolean Algebra was named after which mathematician?",
+ o:["Isaac Newton","George Boole","Alan Turing","Claude Shannon"],
+ a:1, e:"Boolean Algebra is named after <b>George Boole</b>, an English mathematician who developed it. Variables in Boolean algebra can only take values 0 or 1 (TRUE/FALSE, HIGH/LOW)."},
+
+{t:"Boolean Algebra", q:"Which Boolean rule states A + 0 = A?",
+ o:["Rule 2","Rule 1","Rule 3","Rule 5"],
+ a:1, e:"<b>Rule 1: A + 0 = A</b> (identity for OR). ORing with 0 doesn't change the value. The 12 rules: R1:A+0=A, R2:A+1=1, R3:A·0=0, R4:A·1=A, R5:A+A=A, R6:A+Ā=1, R7:A·A=A, R8:A·Ā=0, R9:Ā̄=A."},
+
+{t:"Boolean Algebra", q:"Which Boolean rule states A · Ā = 0?",
+ o:["Rule 6","Rule 7","Rule 8","Rule 9"],
+ a:2, e:"<b>Rule 8: A · Ā = 0</b>. ANDing a variable with its complement always gives 0. Also: Rule 6 is A+Ā=1 (ORing with complement = always 1)."},
+
+{t:"Boolean Algebra", q:"Which Boolean rule states Ā̄ = A (double complement)?",
+ o:["Rule 7","Rule 8","Rule 9","Rule 10"],
+ a:2, e:"<b>Rule 9: Ā̄ = A</b>. Double complement returns the original value. Inverting twice = original. This is the double negation law."},
+
+{t:"Boolean Algebra", q:"Rule 10 (Absorption) states A + AB = ?",
+ o:["A + B","AB","A","B"],
+ a:2, e:"<b>Rule 10: A + AB = A</b>. Proof: A+AB = A(1+B) = A·1 = A. Because 1+B=1 always. This is the absorption law (derived rule)."},
+
+{t:"Boolean Algebra", q:"Rule 11 states A + ĀB = ?",
+ o:["A","B","A + B","AB"],
+ a:2, e:"<b>Rule 11: A + ĀB = A + B</b>. Proof: A+ĀB = A+AB+ĀB = A+B(A+Ā) = A+B(1) = A+B."},
+
+{t:"Boolean Algebra", q:"Rule 12 (derived) states (A+B)(A+C) = ?",
+ o:["A+BC","AB+AC","A+B+C","A·BC"],
+ a:0, e:"<b>Rule 12: (A+B)(A+C) = A+BC</b>. Expansion: AA+AC+AB+BC = A+AC+AB+BC = A(1+C+B)+BC = A+BC."},
+
+{t:"Boolean Algebra", q:"The Commutative Law states:",
+ o:["A(BC)=(AB)C","A+B=B+A and AB=BA","A(B+C)=AB+AC","A+AB=A"],
+ a:1, e:"<b>Commutative Law</b>: A+B=B+A and AB=BA. Order doesn't matter for OR or AND. One of the three basic laws (Commutative, Associative, Distributive)."},
+
+{t:"Boolean Algebra", q:"The Distributive Law states:",
+ o:["A+(B+C)=(A+B)+C","A+B=B+A","A(B+C)=AB+AC","A+AB=A"],
+ a:2, e:"<b>Distributive Law</b>: A(B+C)=AB+AC. ANDing a variable with ORed terms = ORing the ANDed products. Analogous to multiplication distributing over addition in regular algebra."},
+
+{t:"Boolean Algebra", q:"De Morgan's First Theorem states (AB)̄ = ?",
+ o:["Ā·B̄","Ā+B̄","A+B","AB"],
+ a:1, e:"<b>De Morgan's 1st: (AB)̄ = Ā+B̄</b>. Complement of a product = sum of complements. Break the bar, change AND to OR. Equation 1 from notes."},
+
+// ══════════════════════════════════════════════
+// 8. BOOLEAN EXPRESSIONS & GATE NETWORKS (5)
+// ══════════════════════════════════════════════
+{t:"Boolean Expressions", q:"Sum of Products (SOP) is a form where:",
+ o:["OR terms are ANDed together","AND terms (products) are ORed (summed) together","Variables are multiplied","Complements are added"],
+ a:1, e:"<b>SOP = AND terms ORed together</b>. e.g. AB+CD, ABC+DEF. Direct implementation: AND gates feed an OR gate (two-level network). Most common Boolean form."},
+
+{t:"Boolean Expressions", q:"Product of Sums (POS) is a form where:",
+ o:["AND terms are ORed","OR terms (sums) are ANDed together","Variables are subtracted","Complements are multiplied"],
+ a:1, e:"<b>POS = OR terms ANDed together</b>. e.g. (A+B)(B+C). OR gates feed an AND gate. Also leads to a two-level gate network."},
+
+{t:"Boolean Expressions", q:"Simplifying a Boolean expression is important because:",
+ o:["It makes the expression longer","A simpler expression = simpler (fewer) gate network = cheaper circuit","It changes the function","It only applies to SOP"],
+ a:1, e:"<b>Simplification reduces circuit complexity</b>. Fewer gates = cheaper, faster, more reliable circuit. A complex expression leads to a complex gate network; simplify as much as possible."},
+
+{t:"Boolean Expressions", q:"Simplify: X = A + BC̄ + D(E+F). After applying De Morgan's to the outermost complement bar, Step 1 gives:",
+ o:["X = (A+BC̄) · D(E+F)","Break bar and change + to · between the two main terms","X = Ā·B̄C+D̄","X = A·BC̄·D"],
+ a:1, e:"<b>Step 1 of De Morgan application</b>: break the outermost bar and change the sign between terms (+ becomes ·). This gives X = (A+BC̄) · D(E+F). Then handle inner bars in steps 2 and 3."},
+
+{t:"Boolean Expressions", q:"A Boolean expression determines for a gate network: how many gates, what types, and:",
+ o:["The color of the wires","How they are connected together","The power supply needed","The number of inputs only"],
+ a:1, e:"A Boolean expression determines: <b>how many gates needed, what types of gates, AND how they are connected together</b>. More complex expression = more complex network."},
+
+// ══════════════════════════════════════════════
+// 9. SEQUENTIAL CIRCUITS (5)
+// ══════════════════════════════════════════════
+{t:"Sequential Circuits", q:"What is the key difference between sequential and combinational circuits?",
+ o:["Sequential uses more gates","Sequential output depends on current input AND previous stored state (memory)","Combinational uses flip-flops","Sequential only uses AND/OR gates"],
+ a:1, e:"<b>Sequential = combinational logic + memory (flip-flops)</b>. Output depends on current inputs AND stored state. Combinational: output depends only on current inputs, no memory."},
+
+{t:"Sequential Circuits", q:"Synchronous sequential circuits have all flip-flops controlled by:",
+ o:["Individual separate clocks","A common shared clock signal","The output of the previous gate","The input signal directly"],
+ a:1, e:"<b>Synchronous = common clock</b> drives ALL flip-flops simultaneously. All state changes happen at the same clock edge. Used in counters, registers, CPUs, Moore/Mealy machines."},
+
+{t:"Sequential Circuits", q:"Asynchronous (ripple) sequential circuits differ from synchronous because:",
+ o:["They use more flip-flops","There is no common clock — each element is triggered by input changes","They are faster","They use D flip-flops only"],
+ a:1, e:"<b>Asynchronous = no common clock</b>. State changes triggered by input changes. In ripple counters, each FF is clocked by the previous FF's output, creating a ripple effect."},
+
+{t:"Sequential Circuits", q:"Edge triggering means the flip-flop changes state:",
+ o:["Continuously while input is high","Only at the rising or falling edge of the clock","After a fixed delay","When power is applied"],
+ a:1, e:"<b>Edge triggering</b>: state changes ONLY at the clock transition moment (↑ rising or ↓ falling edge). More precise than level triggering. Used in most modern sequential circuits."},
+
+{t:"Sequential Circuits", q:"Which are applications of sequential circuits?",
+ o:["Adders and decoders","Counters, registers, memory, state machines","Simple AND/OR combinations","Comparators only"],
+ a:1, e:"Sequential circuit applications: <b>counters, shift registers, RAM, ROM, Moore machines, Mealy machines, CPU registers, digital clocks</b>. Anything requiring memory of past state."},
+
+// ══════════════════════════════════════════════
+// 10. FLIP FLOPS (8)
+// ══════════════════════════════════════════════
+{t:"Flip Flops", q:"A flip-flop is called a Bistable Multivibrator because it has:",
+ o:["One stable state","Three stable states","Two stable states (SET and RESET)","No stable state"],
+ a:2, e:"<b>Bistable = two stable states</b>. SET: Q=1, Q'=0. RESET: Q=0, Q'=1. Holds its state until triggered. The basic 1-bit memory element in digital systems."},
+
+{t:"Flip Flops", q:"The forbidden state in SR flip-flop (S=R=1) causes:",
+ o:["Output to reset","Both Q and Q' to be 1 simultaneously — a contradiction","Output to hold","A toggle"],
+ a:1, e:"S=R=1 forces <b>Q=1 AND Q'=1</b> simultaneously — impossible since they must always be opposite. This is the race/indeterminate condition. The D flip-flop was created to fix this."},
+
+{t:"Flip Flops", q:"The D flip-flop is used most in registers because:",
+ o:["It has a forbidden state","It cleanly stores whatever is at input D on the clock edge, no forbidden states","It toggles on every clock","It has three inputs"],
+ a:1, e:"D flip-flop: <b>Q=D when clocked</b>. No forbidden state (since S=D and R=D' are always opposite). Simple, clean data capture. Perfect for building registers and memory."},
+
+{t:"Flip Flops", q:"When J=0, K=0 in a JK flip-flop, the output:",
+ o:["Sets to 1","Resets to 0","Holds (no change)","Toggles"],
+ a:2, e:"JK: J=0,K=0 = <b>Hold/no change</b>. J=1,K=0=SET. J=0,K=1=RESET. J=1,K=1=TOGGLE. JK is the most versatile — covers all four operations."},
+
+{t:"Flip Flops", q:"T flip-flop is made from JK flip-flop by connecting:",
+ o:["J=0, K=1","J=K=T (both inputs tied together to T)","J=1, K=0","J=T, K=0"],
+ a:1, e:"T flip-flop = JK with <b>J=K=T</b>. When T=1 → J=K=1 → toggle. When T=0 → J=K=0 → hold. Used in counters and frequency dividers."},
+
+{t:"Flip Flops", q:"Which flip-flop is called the universal flip-flop?",
+ o:["SR","D","T","JK"],
+ a:3, e:"<b>JK flip-flop</b> is called universal because it can perform ALL four operations: Hold, Set, Reset, Toggle. No forbidden state. It can be configured to behave as SR, D, or T flip-flop."},
+
+{t:"Flip Flops", q:"The characteristic equation of the D flip-flop is:",
+ o:["Q(t+1) = D","Q(t+1) = J·Q'(t) + K'·Q(t)","Q(t+1) = T ⊕ Q(t)","Q(t+1) = S + R'·Q(t)"],
+ a:0, e:"D flip-flop equation: <b>Q(t+1) = D</b>. The next state simply equals the D input at the clock edge. Simple and predictable — that's why it's used for data storage."},
+
+{t:"Flip Flops", q:"A flip-flop's two outputs Q and Q' are always:",
+ o:["Both HIGH","Both LOW","Equal to each other","Complementary (opposite)"],
+ a:3, e:"Q and Q' are always <b>complementary</b>: when Q=0, Q'=1 and vice versa. They can never both be 0 or both be 1 (except in the SR forbidden state which is invalid)."},
+
+// ══════════════════════════════════════════════
+// 11. REGISTERS (4)
+// ══════════════════════════════════════════════
+{t:"Registers", q:"SIPO shift register converts:",
+ o:["Parallel to serial","Serial to parallel","Binary to decimal","Octal to hex"],
+ a:1, e:"<b>SIPO = Serial-In Parallel-Out</b>. Data enters one bit per clock (serial), all bits output simultaneously (parallel). Used in communication receivers."},
+
+{t:"Registers", q:"PISO shift register is used to:",
+ o:["Store data permanently","Convert parallel data to serial for transmission","Convert serial to parallel","Divide clock frequency"],
+ a:1, e:"<b>PISO = Parallel-In Serial-Out</b>. All bits loaded simultaneously, shifted out one at a time. Used in transmitters to send data serially over communication lines."},
+
+{t:"Registers", q:"A ring counter is formed by connecting:",
+ o:["Last FF output (Q) fed back to first FF input","First FF output to last FF input","All FF outputs to ground","Q' of last FF to first FF"],
+ a:0, e:"<b>Ring counter: Q of LAST FF → input of FIRST FF</b>. A single 1 circulates. n-bit ring counter has n states. Self-decoding. Contrast with Johnson: uses Q' feedback."},
+
+{t:"Registers", q:"A Johnson counter with 4 flip-flops has how many states?",
+ o:["4","6","8","16"],
+ a:2, e:"Johnson counter: <b>n FFs = 2n states</b>. 4 FFs = 8 states. Ring counter: n FFs = n states. Johnson uses Q' (inverted) feedback giving double the states of a ring counter."},
+
+// ══════════════════════════════════════════════
+// 12. COUNTERS (6)
+// ══════════════════════════════════════════════
+{t:"Counters", q:"A 3-bit binary counter has how many states?",
+ o:["3","6","8","16"],
+ a:2, e:"n-bit counter = <b>2ⁿ states</b>. 3-bit = 2³ = 8 states (000 through 111). Also called MOD-8 counter."},
+
+{t:"Counters", q:"The main disadvantage of ripple (asynchronous) counters is:",
+ o:["Complex to design","Cumulative propagation delay that increases with each flip-flop","Uses more power","Cannot count down"],
+ a:1, e:"Ripple counters have <b>cumulative delay</b>. Each FF waits for previous one to change — delay grows with number of stages. At high frequencies this causes timing errors. Synchronous counters avoid this."},
+
+{t:"Counters", q:"A decade counter (MOD-10) counts through how many states?",
+ o:["8","10","12","16"],
+ a:1, e:"Decade counter = <b>MOD-10</b>. Counts 0→1→2→...→9 then resets to 0. Uses 4 flip-flops but skips states 10–15. Used in digital clocks and BCD counting circuits."},
+
+{t:"Counters", q:"In a synchronous counter, all flip-flops are triggered by:",
+ o:["The previous FF's output","A single common clock simultaneously","The MSB output","The input signal"],
+ a:1, e:"<b>Synchronous counter = single common clock drives ALL FFs simultaneously</b>. All outputs change at the same time. Total delay = just ONE FF delay regardless of bit width. Also called parallel counter."},
+
+{t:"Counters", q:"The Johnson (twisted ring) counter differs from the ring counter in that:",
+ o:["It uses more flip-flops","Q' (complement) of last FF feeds back to first, giving 2n states instead of n","It has no feedback","It counts in reverse"],
+ a:1, e:"<b>Johnson: Q' (inverted) feedback → 2n states</b>. Ring: Q (direct) feedback → n states. Both are shift-register based counters. Johnson also called creeping/walking/switch-tail counter."},
+
+{t:"Counters", q:"Which flip-flop type is naturally suited for building counters and why?",
+ o:["SR flip-flop — because of forbidden state","D flip-flop — because Q=D","T flip-flop (T=1) — because it toggles on each clock pulse","NOR latch — because it has two stable states"],
+ a:2, e:"<b>T flip-flop (T=1) and JK (J=K=1) toggle</b> on each clock pulse — exactly what counting requires. Cascading toggle FFs produces the binary counting sequence naturally."},
+];
+
+// ── state ──
+let active = [...ALL], cur = 0, score = 0, answered = false;
+const topicScores = {};
+ALL.forEach(q => { if (!topicScores[q.t]) topicScores[q.t] = {c:0, tot:0}; topicScores[q.t].tot++; });
+
+// ── chips ──
+const topics = [...new Set(ALL.map(q=>q.t))];
+const chipsEl = document.getElementById('chips');
+const chipAll = document.createElement('span');
+chipAll.className='chip active'; chipAll.textContent='All (80)';
+chipAll.onclick=()=>{ document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); chipAll.classList.add('active'); active=[...ALL]; restart(); };
+chipsEl.appendChild(chipAll);
+topics.forEach(t => {
+  const cnt = ALL.filter(q=>q.t===t).length;
+  const c = document.createElement('span');
+  c.className='chip'; c.textContent=`${t} (${cnt})`;
+  c.onclick=()=>{ document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active')); c.classList.add('active'); active=ALL.filter(q=>q.t===t); restart(); };
+  chipsEl.appendChild(c);
+});
+
+function render(){
+  const area = document.getElementById('quiz-area');
+  if(cur>=active.length){ showScore(); return; }
+  const q = active[cur];
+  const pct = Math.round(cur/active.length*100);
+  document.getElementById('prog').style.width=pct+'%';
+  document.getElementById('prog-label').textContent=`${cur} / ${active.length}`;
+  document.getElementById('score-live').textContent=`Score: ${score}`;
+  area.innerHTML=`
+    <div class="question-card">
+      <div class="card-top">
+        <span class="topic-badge">${q.t}</span>
+        <span class="q-num">Q${cur+1} of ${active.length}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="options" id="opts">
+        ${q.o.map((o,i)=>`<button class="opt" onclick="pick(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}
+      </div>
+      <div class="explanation" id="exp">${q.e}</div>
+    </div>
+    <button class="btn-next" id="nxt" onclick="next()">${cur===active.length-1?'📊 See Results':'Next →'}</button>
+  `;
+  answered=false;
+}
+
+function pick(i){
+  if(answered)return; answered=true;
+  const q=active[cur];
+  document.querySelectorAll('.opt').forEach((b,idx)=>{
+    b.disabled=true;
+    if(idx===q.a) b.classList.add('correct');
+    else if(idx===i&&i!==q.a) b.classList.add('wrong');
+  });
+  if(i===q.a){ score++; topicScores[q.t].c++; }
+  document.getElementById('exp').style.display='block';
+  document.getElementById('nxt').style.display='inline-block';
+}
+
+function next(){ cur++; render(); }
+
+function showScore(){
+  document.getElementById('prog').style.width='100%';
+  document.getElementById('prog-label').textContent=`${active.length} / ${active.length}`;
+  document.getElementById('quiz-area').style.display='none';
+  const sc=document.getElementById('score-card'); sc.style.display='block';
+  const pct=Math.round(score/active.length*100);
+  document.getElementById('sc-num').textContent=`${score}/${active.length}`;
+  document.getElementById('sc-pct').textContent=`${pct}%`;
+  const g=document.getElementById('sc-grade-el');
+  if(pct>=70) g.innerHTML='<span class="sc-grade grade-a">✅ PASS — Ready for exam!</span>';
+  else if(pct>=60) g.innerHTML='<span class="sc-grade grade-b">👍 Almost there — review weak topics</span>';
+  else if(pct>=50) g.innerHTML='<span class="sc-grade grade-c">⚠️ Keep studying</span>';
+  else g.innerHTML='<span class="sc-grade grade-f">❌ Need more practice</span>';
+
+  const tb=document.getElementById('tb');
+  tb.innerHTML='<div style="font-size:12px;font-weight:700;color:#666;margin-bottom:8px;">TOPIC BREAKDOWN</div>';
+  Object.entries(topicScores).forEach(([t,v])=>{
+    if(v.tot===0)return;
+    const p=Math.round(v.c/v.tot*100);
+    const col=p>=70?'#22c55e':p>=50?'#f59e0b':'#ef4444';
+    tb.innerHTML+=`<div class="tb-row">
+      <span class="tb-name">${t}</span>
+      <div class="tb-bar"><div class="tb-fill" style="width:${p}%;background:${col}"></div></div>
+      <span class="tb-score" style="color:${col}">${v.c}/${v.tot}</span>
+    </div>`;
+  });
+}
+
+function restart(){
+  cur=0; score=0; answered=false;
+  Object.keys(topicScores).forEach(k=>{ topicScores[k].c=0; });
+  document.getElementById('score-card').style.display='none';
+  document.getElementById('quiz-area').style.display='block';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
